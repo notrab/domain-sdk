@@ -5,7 +5,7 @@ description: Exact DNS instruction normalized for a SaaS settings UI.
 
 ```ts title="Type"
 interface DnsRecord {
-  type: "A" | "AAAA" | "CNAME" | "TXT" | "CAA" | "ALIAS" | "ANAME";
+  type: "A" | "AAAA" | "CNAME" | "TXT" | "CAA" | "ALIAS" | "ANAME" | "NS";
   name: string;
   value: string;
   ttl?: number;

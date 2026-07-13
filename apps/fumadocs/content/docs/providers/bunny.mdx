@@ -1,0 +1,44 @@
+---
+title: bunny.net DNS
+description: Host customer DNS zones on bunny.net and route each hostname to your platform.
+icon: bunny
+---
+
+## Scope and credentials
+
+Unlike the other adapters, which return DNS records for the customer to add at _their_ DNS provider, the bunny.net adapter **hosts the customer's DNS zone on bunny.net for you**. Adding a hostname finds or creates the zone for its registrable domain, then provisions the routing record that points the hostname at your platform. The only step left to the customer is delegating their domain's nameservers to bunny.net.
+
+Set `BUNNY_API_KEY` to an account-level [API key](https://dash.bunny.net/account/settings). Choose the record the adapter provisions in each zone with `target`:
+
+```ts title="domains.ts"
+import { createDomainClient } from "@opencoredev/domain-sdk";
+import { bunnyDns } from "@opencoredev/domain-sdk/bunny";
+
+export const domains = createDomainClient({
+  provider: bunnyDns({
+    accessKey: process.env.BUNNY_API_KEY!,
+    // Route every customer hostname at a pull zone (also: cname, a, aaaa, script).
+    target: { type: "pullZone", pullZoneId: 123456 },
+  }),
+});
+
+const domain = await domains.add("app.customer.com");
+```
+
+`target` accepts a standard record — `{ type: "cname", value }`, `{ type: "a", value }`, `{ type: "aaaa", value }` (each `value` may be a single address or an array) — or one of bunny.net's scriptable record types: `{ type: "pullZone", pullZoneId }` (PZ) and `{ type: "script", scriptId }` (SCR). `ttl` defaults to `300`, and `autoSsl` (default `true`) asks bunny.net to issue and renew TLS for the record once the zone is delegated.
+
+## DNS, verification, and certificates
+
+Because bunny.net hosts the zone, `records` contains the **nameserver delegation** the customer sets at their registrar, returned as `NS` records at the zone apex. The routing record itself is created for you inside the zone and is not something the customer configures.
+
+`add()` and `get()` report `pending_dns` until bunny.net detects the delegation, then `active`. bunny.net detects delegation server-side; a freshly created zone can report delegation before nameservers fully propagate, so `verification.message` recommends confirming against the registrar with an external `NS` lookup for authoritative readiness. Poll with `waitUntilActive()` once the customer updates their nameservers.
+
+The adapter does not expose explicit verification — delegation is passive — so use `refresh()` or `waitUntilActive()` rather than `verify()`. When `autoSsl` is enabled, bunny.net issues and renews the certificate automatically; certificate metadata is not exposed through this API, so an active domain reports `certificate.status: "unknown"`.
+
+## Errors and limitations
+
+A single bunny.net zone can hold many hostnames; `remove()` deletes only the routing record it manages for the requested hostname and never deletes the shared zone. `list()` enumerates every hostname the adapter routes across your zones. Apex and wildcard hostnames are both supported. bunny.net's `NameserversDetected` flag is optimistic on new zones — treat live NS resolution as the source of truth before switching customer traffic.
+
+Official references: [DNS Zone API](https://docs.bunny.net/reference/dnszonepublic_index), [bunny.net DNS](https://docs.bunny.net/docs/dns), and [scriptable DNS records](https://docs.bunny.net/docs/dns-scripting).
+
+Read next: [Poll until active](../guides/poll-until-active.mdx).

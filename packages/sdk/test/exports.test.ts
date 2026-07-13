@@ -8,6 +8,7 @@ describe("published package exports", () => {
     expect(await import("@opencoredev/domain-sdk/railway")).toHaveProperty("railway");
     expect(await import("@opencoredev/domain-sdk/render")).toHaveProperty("render");
     expect(await import("@opencoredev/domain-sdk/netlify")).toHaveProperty("netlify");
+    expect(await import("@opencoredev/domain-sdk/bunny")).toHaveProperty("bunnyDns");
     expect(await import("@opencoredev/domain-sdk/testing")).toHaveProperty("memoryProvider");
   });
 });

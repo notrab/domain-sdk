@@ -10,7 +10,7 @@
 
 One TypeScript client for customer domains. Add a hostname to the platform you already run, return the exact DNS records your customer needs, track it until it is ready, and remove it safely.
 
-- Adapters for Vercel, Cloudflare for SaaS, Railway, Render, and Netlify
+- Adapters for Vercel, Cloudflare for SaaS, Railway, Render, Netlify, and bunny.net DNS
 - One normalized lifecycle for adding, reading, listing, verifying, and removing domains
 - Exact routing, ownership, and certificate records for customer-facing DNS instructions
 - Provider-authoritative verification and certificate status without false readiness
@@ -50,7 +50,7 @@ const active = await domains.waitUntilActive(domain.hostname);
 
 ## Providers
 
-Vercel, Cloudflare for SaaS, Railway, Render, Netlify, and an in-memory testing adapter. Each provider lives behind its own entry point and preserves the platform-specific DNS and verification details your UI needs.
+Vercel, Cloudflare for SaaS, Railway, Render, Netlify, bunny.net DNS, and an in-memory testing adapter. Each provider lives behind its own entry point and preserves the platform-specific DNS and verification details your UI needs. bunny.net DNS is the one adapter that hosts the customer's zone for you and provisions the routing record itself, so the customer only delegates their nameservers.
 
 ## Documentation
 

@@ -10,7 +10,7 @@ export type DomainStatus =
 
 export type VerificationStatus = "pending" | "verified" | "failed" | "unknown";
 export type CertificateStatus = "pending" | "active" | "expiring" | "failed" | "unknown";
-export type DnsRecordType = "A" | "AAAA" | "CNAME" | "TXT" | "CAA" | "ALIAS" | "ANAME";
+export type DnsRecordType = "A" | "AAAA" | "CNAME" | "TXT" | "CAA" | "ALIAS" | "ANAME" | "NS";
 export type DnsRecordPurpose = "routing" | "ownership" | "certificate" | "other";
 export type DnsRecordStatus = "pending" | "valid" | "invalid" | "unknown";
 

@@ -4,6 +4,7 @@ import {
   type Domain,
   type DomainProvider,
 } from "@opencoredev/domain-sdk";
+import { bunnyDns } from "@opencoredev/domain-sdk/bunny";
 import { cloudflareSaaS } from "@opencoredev/domain-sdk/cloudflare";
 import { railway } from "@opencoredev/domain-sdk/railway";
 import { createMockDomain, memoryProvider } from "@opencoredev/domain-sdk/testing";
@@ -18,6 +19,7 @@ const providers: DomainProvider[] = [
     environmentId: "environment",
     serviceId: "service",
   }),
+  bunnyDns({ accessKey: "test", target: { type: "cname", value: "target.b-cdn.net" } }),
   memoryProvider(),
 ];
 
